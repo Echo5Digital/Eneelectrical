@@ -397,7 +397,7 @@ export default function HomeClient({ faqData }: HomeClientProps) {
         <div className="absolute inset-0 z-0">
           <Image
             src="/ENE-Banner-image-copy.jpg"
-            alt="ENE Electrical service van parked outside a Houston-area home at dusk"fill
+            alt="TEST ALT (real audit URL shape) 2026-09-28T07:09:29.250Z"fill
             priority
             sizes="100vw"
             className="object-cover object-center"
