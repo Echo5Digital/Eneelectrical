@@ -5,14 +5,12 @@ const { buildBookingEmailHtml, buildInternalNotificationEmailHtml } = require(".
 
 const COMPANY_NAME = process.env.SMTP_FROM_NAME || "ENE Electrical";
 
-const EMPLOYEE_NOTIFICATION_TEMPLATE = [
-  "Hi %employee_full_name%,",
-  "",
-  "You have one confirmed %service_name% appointment on %appointment_date% at %appointment_start_time%. The appointment is added to your schedule.",
-  "",
-  "Thank you,",
-  "%company_name%",
-].join("\n");
+const STATUS_HEADING = {
+  new: { heading: "New Appointment Scheduled", subtitle: "appointment has been added to your schedule." },
+  approved: { heading: "Appointment Approved", subtitle: "appointment has been approved and confirmed." },
+  pending: { heading: "Appointment Pending", subtitle: "appointment is awaiting confirmation." },
+  cancelled: { heading: "Appointment Cancelled", subtitle: "appointment has been cancelled." },
+};
 
 // Booking dates are stored as UTC-midnight date-only values (see backend
 // routes/bookings.js stats comment) -- format via UTC getters so the email
@@ -29,6 +27,10 @@ function formatBookingDate(date) {
   });
 }
 
+function substitute(text, values) {
+  return Object.entries(values).reduce((acc, [token, value]) => acc.split(token).join(value), text);
+}
+
 function applyPlaceholders(template, booking) {
   const values = {
     "%customer_name%": booking.customerName,
@@ -38,18 +40,15 @@ function applyPlaceholders(template, booking) {
     "%company_name%": COMPANY_NAME,
   };
 
-  const substitute = (text) =>
-    Object.entries(values).reduce((acc, [token, value]) => acc.split(token).join(value), text);
-
   return {
-    subject: substitute(template.subject),
-    body: substitute(template.body),
+    subject: substitute(template.subject, values),
+    body: substitute(template.body, values),
   };
 }
 
 async function sendBookingStatusEmail(booking) {
   try {
-    const template = await NotificationTemplate.findOne({ status: booking.status });
+    const template = await NotificationTemplate.findOne({ status: booking.status, recipient: "customer" });
     if (!template || !template.enabled) return;
 
     const transport = getTransport();
@@ -77,9 +76,13 @@ async function sendBookingStatusEmail(booking) {
 
 // Notifies every visible, available employee assigned to the booked service
 // (there's no per-booking employee assignment yet, so this matches on the
-// employee's `services` list rather than a single specific person).
-async function notifyEmployeesOfNewBooking(booking) {
+// employee's `services` list rather than a single specific person) using the
+// admin-editable employee template for the booking's current status.
+async function notifyEmployeesOfBookingStatus(booking) {
   try {
+    const template = await NotificationTemplate.findOne({ status: booking.status, recipient: "employee" });
+    if (!template || !template.enabled) return;
+
     const transport = getTransport();
     if (!transport) return;
 
@@ -94,20 +97,22 @@ async function notifyEmployeesOfNewBooking(booking) {
     const values = {
       "%service_name%": booking.serviceType,
       "%appointment_date%": formatBookingDate(booking.date),
+      "%appointment_time%": booking.timeSlot,
       "%appointment_start_time%": startTime,
       "%company_name%": COMPANY_NAME,
     };
 
+    const status = STATUS_HEADING[booking.status] || STATUS_HEADING.new;
+
     await Promise.all(
       employees.map((employee) => {
-        const body = Object.entries({
-          ...values,
-          "%employee_full_name%": employee.name,
-        }).reduce((acc, [token, value]) => acc.split(token).join(value), EMPLOYEE_NOTIFICATION_TEMPLATE);
+        const employeeValues = { ...values, "%employee_full_name%": employee.name };
+        const subject = substitute(template.subject, employeeValues);
+        const body = substitute(template.body, employeeValues);
 
         const html = buildInternalNotificationEmailHtml({
-          heading: "New Appointment Scheduled",
-          subtitle: `A ${booking.serviceType} appointment has been added to your schedule.`,
+          heading: status.heading,
+          subtitle: `A ${booking.serviceType} ${status.subtitle}`,
           body,
           details: [
             { label: "Service", value: booking.serviceType },
@@ -120,7 +125,7 @@ async function notifyEmployeesOfNewBooking(booking) {
           .sendMail({
             from: `"${COMPANY_NAME}" <${process.env.SMTP_USER}>`,
             to: employee.email,
-            subject: `New ${booking.serviceType} Appointment Scheduled`,
+            subject,
             text: body,
             html,
           })
@@ -130,8 +135,8 @@ async function notifyEmployeesOfNewBooking(booking) {
       })
     );
   } catch (err) {
-    console.error("Failed to notify employees of new booking:", err.code || err.message, err.command || "");
+    console.error("Failed to notify employees of booking status:", err.code || err.message, err.command || "");
   }
 }
 
-module.exports = { sendBookingStatusEmail, notifyEmployeesOfNewBooking };
+module.exports = { sendBookingStatusEmail, notifyEmployeesOfBookingStatus };

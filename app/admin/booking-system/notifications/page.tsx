@@ -15,15 +15,33 @@ const STATUS_LABELS: Record<string, string> = {
 
 const STATUS_ORDER = ["new", "approved", "pending", "cancelled"];
 
-const PLACEHOLDERS = [
-  { token: "%customer_name%", desc: "Customer's full name" },
-  { token: "%service_name%", desc: "Booked service" },
-  { token: "%appointment_date%", desc: "Appointment date" },
-  { token: "%appointment_time%", desc: "Appointment time slot" },
-  { token: "%company_name%", desc: "Your company name" },
+type Recipient = "customer" | "employee";
+
+const RECIPIENT_TABS: { key: Recipient; label: string }[] = [
+  { key: "customer", label: "To customer" },
+  { key: "employee", label: "To employee" },
 ];
 
+const PLACEHOLDERS: Record<Recipient, { token: string; desc: string }[]> = {
+  customer: [
+    { token: "%customer_name%", desc: "Customer's full name" },
+    { token: "%service_name%", desc: "Booked service" },
+    { token: "%appointment_date%", desc: "Appointment date" },
+    { token: "%appointment_time%", desc: "Appointment time slot" },
+    { token: "%company_name%", desc: "Your company name" },
+  ],
+  employee: [
+    { token: "%employee_full_name%", desc: "Employee's full name" },
+    { token: "%service_name%", desc: "Booked service" },
+    { token: "%appointment_date%", desc: "Appointment date" },
+    { token: "%appointment_time%", desc: "Appointment time slot" },
+    { token: "%appointment_start_time%", desc: "Appointment start time" },
+    { token: "%company_name%", desc: "Your company name" },
+  ],
+};
+
 export default function AdminNotificationsPage() {
+  const [recipient, setRecipient] = useState<Recipient>("customer");
   const [templates, setTemplates] = useState<NotificationTemplate[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string>("new");
   const [subject, setSubject] = useState("");
@@ -34,11 +52,11 @@ export default function AdminNotificationsPage() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
-  const fetchTemplates = useCallback(async () => {
+  const fetchTemplates = useCallback(async (forRecipient: Recipient) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch("/api/notification-templates");
+      const res = await apiFetch(`/api/notification-templates?recipient=${forRecipient}`);
       if (!res.ok) throw new Error("Failed to load notification templates");
       const data: NotificationTemplatesResponse = await res.json();
       setTemplates(data.items);
@@ -50,8 +68,14 @@ export default function AdminNotificationsPage() {
   }, []);
 
   useEffect(() => {
-    fetchTemplates();
-  }, [fetchTemplates]);
+    fetchTemplates(recipient);
+  }, [fetchTemplates, recipient]);
+
+  const handleRecipientChange = (next: Recipient) => {
+    if (next === recipient) return;
+    setRecipient(next);
+    setSelectedStatus("new");
+  };
 
   const selectedTemplate = templates.find((t) => t.status === selectedStatus);
 
@@ -68,10 +92,10 @@ export default function AdminNotificationsPage() {
     try {
       const res = await apiFetch(`/api/notification-templates/${status}`, {
         method: "PATCH",
-        body: JSON.stringify({ enabled }),
+        body: JSON.stringify({ recipient, enabled }),
       });
       if (!res.ok) throw new Error("Failed to update template");
-      fetchTemplates();
+      fetchTemplates(recipient);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update template");
     }
@@ -85,14 +109,14 @@ export default function AdminNotificationsPage() {
     try {
       const res = await apiFetch(`/api/notification-templates/${selectedStatus}`, {
         method: "PATCH",
-        body: JSON.stringify({ subject, body }),
+        body: JSON.stringify({ recipient, subject, body }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Failed to save template");
       }
       setSaveMessage("Saved.");
-      fetchTemplates();
+      fetchTemplates(recipient);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save template");
     } finally {
@@ -134,7 +158,7 @@ export default function AdminNotificationsPage() {
           <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "Montserrat, sans-serif" }}>
             Notifications
           </h1>
-          <p className="text-sm text-blue-100/80 mt-1">Email templates sent to customers on appointment status changes</p>
+          <p className="text-sm text-blue-100/80 mt-1">Email templates sent on appointment status changes</p>
         </div>
       </header>
 
@@ -142,6 +166,27 @@ export default function AdminNotificationsPage() {
         {error && (
           <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-4">{error}</p>
         )}
+
+        <div className="inline-flex items-center gap-1 bg-white rounded-xl border border-gray-100 shadow-sm p-1 mb-6">
+          {RECIPIENT_TABS.map((tab) => {
+            const active = recipient === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => handleRecipientChange(tab.key)}
+                className="px-5 py-2 rounded-lg text-sm font-semibold transition-colors"
+                style={{
+                  backgroundColor: active ? "#0B1F3A" : "transparent",
+                  color: active ? "#ffffff" : "#5B6B7F",
+                  fontFamily: "Montserrat, sans-serif",
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
           {/* Status list */}
@@ -215,7 +260,10 @@ export default function AdminNotificationsPage() {
                     <h2 className="text-lg font-bold" style={{ fontFamily: "Montserrat, sans-serif", color: "#0B1F3A" }}>
                       {STATUS_LABELS[selectedStatus]} Email
                     </h2>
-                    <p className="text-xs text-gray-400">Sent automatically when a booking's status changes to {STATUS_LABELS[selectedStatus].toLowerCase()}</p>
+                    <p className="text-xs text-gray-400">
+                      Sent automatically to the {recipient} when a booking's status changes to{" "}
+                      {STATUS_LABELS[selectedStatus].toLowerCase()}
+                    </p>
                   </div>
                 </div>
 
@@ -248,7 +296,7 @@ export default function AdminNotificationsPage() {
                     <Info size={13} /> Placeholders — click to copy
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {PLACEHOLDERS.map((p) => (
+                    {PLACEHOLDERS[recipient].map((p) => (
                       <button
                         key={p.token}
                         type="button"

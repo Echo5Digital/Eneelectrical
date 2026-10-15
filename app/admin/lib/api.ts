@@ -126,6 +126,7 @@ export interface ServicesResponse {
 
 export interface NotificationTemplate {
   _id: string;
+  recipient: "customer" | "employee";
   status: "new" | "approved" | "pending" | "cancelled";
   subject: string;
   body: string;

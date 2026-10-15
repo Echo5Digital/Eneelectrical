@@ -2,7 +2,7 @@ const express = require("express");
 const rateLimit = require("express-rate-limit");
 const Booking = require("../models/Booking");
 const requireAuth = require("../middleware/auth");
-const { sendBookingStatusEmail, notifyEmployeesOfNewBooking } = require("../utils/notifyCustomer");
+const { sendBookingStatusEmail, notifyEmployeesOfBookingStatus } = require("../utils/notifyCustomer");
 
 const router = express.Router();
 
@@ -180,8 +180,8 @@ router.post("/public", submitLimiter, async (req, res) => {
     sendBookingStatusEmail(booking).catch((err) =>
       console.error("Failed to send booking status email:", err)
     );
-    notifyEmployeesOfNewBooking(booking).catch((err) =>
-      console.error("Failed to notify employees of new booking:", err)
+    notifyEmployeesOfBookingStatus(booking).catch((err) =>
+      console.error("Failed to notify employees of booking status:", err)
     );
     res.status(201).json({ ok: true, id: booking._id });
   } catch (err) {
@@ -290,6 +290,9 @@ router.post("/", requireAuth, async (req, res) => {
     sendBookingStatusEmail(booking).catch((err) =>
       console.error("Failed to send booking status email:", err)
     );
+    notifyEmployeesOfBookingStatus(booking).catch((err) =>
+      console.error("Failed to notify employees of booking status:", err)
+    );
     res.status(201).json(booking);
   } catch (err) {
     console.error("Failed to create booking:", err);
@@ -312,6 +315,9 @@ router.post("/:id/duplicate", requireAuth, async (req, res) => {
     const duplicate = await Booking.create(copy);
     sendBookingStatusEmail(duplicate).catch((err) =>
       console.error("Failed to send booking status email:", err)
+    );
+    notifyEmployeesOfBookingStatus(duplicate).catch((err) =>
+      console.error("Failed to notify employees of booking status:", err)
     );
     res.status(201).json(duplicate);
   } catch (err) {
@@ -345,6 +351,9 @@ router.patch("/:id", requireAuth, async (req, res) => {
   if (statusChanged) {
     sendBookingStatusEmail(booking).catch((err) =>
       console.error("Failed to send booking status email:", err)
+    );
+    notifyEmployeesOfBookingStatus(booking).catch((err) =>
+      console.error("Failed to notify employees of booking status:", err)
     );
   }
 
