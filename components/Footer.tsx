@@ -13,7 +13,6 @@ interface FooterProps {
   phone?: string;
   email?: string;
   address?: string;
-  licenseNumber?: string;
   links?: FooterLink[];
   socialLinks?: {
     facebook?: string;
@@ -96,7 +95,6 @@ export default function Footer({
   phone = "(832) 783-0303",
   email = "info@eneelectrical.com",
   address = "Katy, TX, Serving Greater Houston & Surrounding Areas",
-  licenseNumber = "TECL #XXXXXX",
   links = defaultLinks,
   socialLinks = {
     facebook: "#",
@@ -346,8 +344,7 @@ export default function Footer({
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-slate-400 text-xs text-center sm:text-left">
-            © {currentYear} {businessName}. All rights reserved.{" "}
-            <span className="text-slate-500">| {licenseNumber}</span>
+            © {currentYear} {businessName}. All rights reserved.
           </p>
           <div className="flex items-center gap-5">
             {legalLinks.map((label) => (
