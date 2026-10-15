@@ -63,7 +63,7 @@ export default function BlogPostPage({ params }: PageProps) {
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://eneelectrical.com/blog/${post.slug}`,
+      "@id": `https://www.eneelectrical.com/blog/${post.slug}`,
     },
   };
 

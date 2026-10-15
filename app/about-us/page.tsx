@@ -116,7 +116,7 @@ const aboutPageSchema = {
   name: "About ENE Electrical",
   description:
     "ENE Electrical is a licensed, insured, and bonded residential electrical contractor with over 15 years of experience based in Katy, TX. The company serves homeowners across the Houston and Katy metro area.",
-  url: "https://eneelectrical.com/about-us",
+  url: "https://www.eneelectrical.com/about-us",
   mainEntity: {
     "@type": "LocalBusiness",
     name: "ENE Electrical",
