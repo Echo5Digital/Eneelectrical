@@ -1,6 +1,8 @@
 const COMPANY_PHONE = process.env.COMPANY_PHONE || "(832) 783-0303";
 const COMPANY_PHONE_TEL = process.env.COMPANY_PHONE_TEL || "+18327830303";
 const COMPANY_EMAIL = process.env.COMPANY_EMAIL || "info@eneelectrical.com";
+const SITE_URL = (process.env.SITE_URL || "https://eneelectrical.com").replace(/\/+$/, "");
+const LOGO_URL = `${SITE_URL}/logo_ene.png`;
 
 const STATUS_HEADING = {
   new: { heading: "Appointment Received", subtitle: "has been received and is awaiting confirmation." },
@@ -34,8 +36,7 @@ function bodyToHtmlParagraphs(body) {
 
 function renderLogo() {
   return `<div style="display:inline-block;border:1px solid #E5EAF0;border-radius:12px;padding:16px 28px;">
-    <span style="font-size:24px;font-weight:bold;color:#0B1F3A;font-family:Arial,Helvetica,sans-serif;letter-spacing:0.5px;">ENE</span>
-    <div style="font-size:10px;font-weight:bold;color:#0B1F3A;letter-spacing:2px;margin-top:-2px;">ELECTRICAL</div>
+    <img src="${LOGO_URL}" alt="ENE Electrical" width="160" style="display:block;max-width:160px;height:auto;border:0;" />
   </div>`;
 }
 

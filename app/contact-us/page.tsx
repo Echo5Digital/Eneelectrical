@@ -32,7 +32,7 @@ const contactPageSchema = {
   name: "Contact ENE Electrical",
   description:
     "Get in touch with ENE Electrical for residential electrical services in Katy and Houston, TX.",
-  url: "https://eneelectrical.com/contact-us",
+  url: "https://www.eneelectrical.com/contact-us",
   mainEntity: {
     "@type": "ElectricalContractor",
     name: "ENE Electrical",

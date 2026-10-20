@@ -18,7 +18,7 @@ const blogSchema = {
   "@context": "https://schema.org",
   "@type": "Blog",
   name: "ENE Electrical Blog",
-  url: "https://eneelectrical.com/blog",
+  url: "https://www.eneelectrical.com/blog",
   publisher: {
     "@type": "LocalBusiness",
     name: "ENE Electrical",
@@ -33,7 +33,7 @@ const blogSchema = {
   blogPost: blogPosts.map((post) => ({
     "@type": "BlogPosting",
     headline: post.title,
-    url: `https://eneelectrical.com/blog/${post.slug}`,
+    url: `https://www.eneelectrical.com/blog/${post.slug}`,
     datePublished: post.date,
   })),
 };

@@ -4,6 +4,7 @@ const NotificationTemplate = require("../src/models/NotificationTemplate");
 
 const DEFAULT_TEMPLATES = [
   {
+    recipient: "customer",
     status: "new",
     subject: "%service_name% Appointment Received",
     body: [
@@ -16,6 +17,7 @@ const DEFAULT_TEMPLATES = [
     ].join("\n"),
   },
   {
+    recipient: "customer",
     status: "approved",
     subject: "%service_name% Appointment Approved",
     body: [
@@ -28,6 +30,7 @@ const DEFAULT_TEMPLATES = [
     ].join("\n"),
   },
   {
+    recipient: "customer",
     status: "pending",
     subject: "%service_name% Appointment Pending",
     body: [
@@ -40,6 +43,7 @@ const DEFAULT_TEMPLATES = [
     ].join("\n"),
   },
   {
+    recipient: "customer",
     status: "cancelled",
     subject: "%service_name% Appointment Cancelled",
     body: [
@@ -51,6 +55,58 @@ const DEFAULT_TEMPLATES = [
       "%company_name%",
     ].join("\n"),
   },
+  {
+    recipient: "employee",
+    status: "new",
+    subject: "New %service_name% Appointment Scheduled",
+    body: [
+      "Hi %employee_full_name%,",
+      "",
+      "You have one confirmed %service_name% appointment on %appointment_date% at %appointment_time%. The appointment is added to your schedule.",
+      "",
+      "Thank you,",
+      "%company_name%",
+    ].join("\n"),
+  },
+  {
+    recipient: "employee",
+    status: "approved",
+    subject: "%service_name% Appointment Approved",
+    body: [
+      "Hi %employee_full_name%,",
+      "",
+      "The %service_name% appointment on %appointment_date% at %appointment_time% has been approved and is confirmed on your schedule.",
+      "",
+      "Thank you,",
+      "%company_name%",
+    ].join("\n"),
+  },
+  {
+    recipient: "employee",
+    status: "pending",
+    subject: "%service_name% Appointment Pending",
+    body: [
+      "Hi %employee_full_name%,",
+      "",
+      "The %service_name% appointment on %appointment_date% at %appointment_time% is awaiting confirmation.",
+      "",
+      "Thank you,",
+      "%company_name%",
+    ].join("\n"),
+  },
+  {
+    recipient: "employee",
+    status: "cancelled",
+    subject: "%service_name% Appointment Cancelled",
+    body: [
+      "Hi %employee_full_name%,",
+      "",
+      "The %service_name% appointment on %appointment_date% at %appointment_time% has been cancelled and removed from your schedule.",
+      "",
+      "Thank you,",
+      "%company_name%",
+    ].join("\n"),
+  },
 ];
 
 async function seed() {
@@ -58,13 +114,16 @@ async function seed() {
   console.log("Connected to MongoDB");
 
   for (const template of DEFAULT_TEMPLATES) {
-    const existing = await NotificationTemplate.findOne({ status: template.status });
+    const existing = await NotificationTemplate.findOne({
+      recipient: template.recipient,
+      status: template.status,
+    });
     if (existing) {
-      console.log(`Skipping existing: ${template.status}`);
+      console.log(`Skipping existing: ${template.recipient}/${template.status}`);
       continue;
     }
     await NotificationTemplate.create(template);
-    console.log(`Created: ${template.status}`);
+    console.log(`Created: ${template.recipient}/${template.status}`);
   }
 
   await mongoose.disconnect();
