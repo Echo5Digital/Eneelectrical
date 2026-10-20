@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const rateLimit = require("express-rate-limit");
+const Admin = require("../models/Admin");
 
 const router = express.Router();
 
@@ -19,27 +20,33 @@ router.post("/login", loginLimiter, async (req, res) => {
     return res.status(400).json({ error: "Email and password are required" });
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL;
-  const adminHash = process.env.ADMIN_PASSWORD_HASH;
+  const submittedEmail = String(email).trim().toLowerCase();
+  const envEmail = process.env.ADMIN_EMAIL;
+  const envHash = process.env.ADMIN_PASSWORD_HASH;
 
-  if (!adminEmail || !adminHash) {
-    return res.status(500).json({ error: "Admin account is not configured" });
+  // The primary admin lives in env vars; any additional admins live in the DB.
+  let account = null;
+  if (envEmail && envHash && submittedEmail === envEmail.toLowerCase()) {
+    account = { email: envEmail, hash: envHash };
+  } else {
+    const admin = await Admin.findOne({ email: submittedEmail });
+    if (admin) account = { email: admin.email, hash: admin.passwordHash };
   }
 
-  if (email.toLowerCase() !== adminEmail.toLowerCase()) {
+  if (!account) {
     return res.status(401).json({ error: "Invalid email or password" });
   }
 
-  const valid = await bcrypt.compare(password, adminHash);
+  const valid = await bcrypt.compare(password, account.hash);
   if (!valid) {
     return res.status(401).json({ error: "Invalid email or password" });
   }
 
-  const token = jwt.sign({ email: adminEmail, role: "admin" }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ email: account.email, role: "admin" }, process.env.JWT_SECRET, {
     expiresIn: "12h",
   });
 
-  res.json({ token, email: adminEmail });
+  res.json({ token, email: account.email });
 });
 
 module.exports = router;
