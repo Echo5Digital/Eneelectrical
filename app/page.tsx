@@ -4,9 +4,9 @@ import Footer from "@/components/Footer";
 import HomeClient from "./HomeClient";
 
 export const metadata: Metadata = {
-  title: "ENE Electrical | Licensed Electrician Katy & Houston TX",
+  title: "Residential Electrician in Houston & Katy, TX | ENE Electrical",
   description:
-    "ENE Electrical is a licensed, insured, and bonded residential electrician serving Katy and Houston, TX. 15+ years of experience in panel upgrades, EV chargers, generators & more.",
+    "ENE Electrical provides trusted residential electrical services in Houston, Katy, and surrounding TX communities — repairs, panel upgrades, EV chargers, lighting & more. Book today.",
   alternates: {
     canonical: "/",
   },
