@@ -3,6 +3,7 @@ const rateLimit = require("express-rate-limit");
 const Lead = require("../models/Lead");
 const requireAuth = require("../middleware/auth");
 const { sendLeadNotification } = require("../utils/mailer");
+const { verifyRecaptcha } = require("../utils/recaptcha");
 
 const router = express.Router();
 
@@ -35,8 +36,23 @@ router.post("/", submitLimiter, async (req, res) => {
     return res.status(400).json({ errors });
   }
 
-  const { name, email, phone, message, source, serviceRequested, preferredDate, preferredTime, address } =
-    req.body;
+  const {
+    name,
+    email,
+    phone,
+    message,
+    source,
+    serviceRequested,
+    preferredDate,
+    preferredTime,
+    address,
+    recaptchaToken,
+  } = req.body;
+
+  const recaptchaOk = await verifyRecaptcha(recaptchaToken, ["submit_lead", "submit_booking"]);
+  if (!recaptchaOk) {
+    return res.status(400).json({ error: "Verification failed. Please try again." });
+  }
 
   try {
     const lead = await Lead.create({

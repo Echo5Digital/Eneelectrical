@@ -3,6 +3,7 @@ const rateLimit = require("express-rate-limit");
 const Booking = require("../models/Booking");
 const requireAuth = require("../middleware/auth");
 const { sendBookingStatusEmail, notifyEmployeesOfBookingStatus } = require("../utils/notifyCustomer");
+const { verifyRecaptcha } = require("../utils/recaptcha");
 
 const router = express.Router();
 
@@ -151,6 +152,11 @@ router.post("/public", submitLimiter, async (req, res) => {
   const errors = validateBookingInput(req.body || {});
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({ errors });
+  }
+
+  const recaptchaOk = await verifyRecaptcha(req.body?.recaptchaToken, "submit_booking");
+  if (!recaptchaOk) {
+    return res.status(400).json({ error: "Verification failed. Please try again." });
   }
 
   const payload = {};

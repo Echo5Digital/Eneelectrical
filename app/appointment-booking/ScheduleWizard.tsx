@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Send,
 } from "lucide-react";
+import { getRecaptchaToken } from "@/lib/recaptcha";
 
 type StepKey = "service" | "datetime" | "info";
 
@@ -268,6 +269,7 @@ export default function ScheduleWizard() {
     try {
       const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
       const dateStr = form.date ? toLocalDateString(form.date) : "";
+      const recaptchaToken = await getRecaptchaToken("submit_booking").catch(() => null);
 
       // Create the Booking first: it's the one that enforces slot exclusivity
       // (a 409 here means someone else just took this date+time), so it must
@@ -285,6 +287,7 @@ export default function ScheduleWizard() {
           timeSlot: form.time,
           zipCode: form.zipCode,
           notes: form.notes,
+          recaptchaToken,
         }),
       });
 
@@ -311,6 +314,7 @@ export default function ScheduleWizard() {
           preferredDate: dateStr,
           preferredTime: form.time,
           address: form.zipCode,
+          recaptchaToken,
         }),
       });
 

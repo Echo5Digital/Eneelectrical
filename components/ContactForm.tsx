@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { User, Mail, Phone, MessageSquare, Send, AlertCircle, CheckCircle, Calendar, MapPin, Wrench } from "lucide-react";
+import { getRecaptchaToken } from "@/lib/recaptcha";
 
 interface ContactFormProps {
   onSubmit?: (data: FormData) => void;
@@ -140,6 +141,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
     setSubmitting(true);
     try {
       const { service, ...rest } = formData;
+      const recaptchaToken = await getRecaptchaToken("submit_lead").catch(() => null);
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/leads`,
         {
@@ -149,6 +151,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
             ...rest,
             serviceRequested: service,
             source: "contact_form",
+            recaptchaToken,
           }),
         }
       );
