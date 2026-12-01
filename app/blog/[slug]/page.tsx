@@ -21,7 +21,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   }
   return {
     title: post.metaTitle ?? `${post.title} | ENE Electrical Blog`,
-    description: post.excerpt,
+    description: post.metaDescription ?? post.excerpt,
     alternates: {
       canonical: `/blog/${post.slug}`,
     },

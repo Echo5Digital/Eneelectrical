@@ -15,6 +15,9 @@ export interface BlogPost {
   // Optional full <title> tag override (include the brand suffix yourself).
   // When omitted, the page falls back to `${title} | ENE Electrical Blog`.
   metaTitle?: string;
+  // Optional <meta name="description"> override. When omitted, the page
+  // falls back to `excerpt` (which is also shown on blog cards).
+  metaDescription?: string;
   excerpt: string;
   date: string;
   readTime: string;
@@ -100,15 +103,16 @@ export const blogPosts: BlogPost[] = [
     slug: "why-run-a-background-check-on-your-electrician",
     title: "Why Run a Background Check on Your Electrician?",
     metaTitle: "Why Check Your Electrician's Background? | ENE Electrical",
+    metaDescription: "Learn how an electrician background check in Houston protects your safety. Verify licenses, credentials, and history before hiring.",
     excerpt: "Learn why running an electrician background check in Houston protects your property and safety. Verify licenses, criminal history, and credentials before hiring.",
     date: "2026-11-23",
     readTime: "5 min",
     category: "blog",
     imageSrc: "/why-run-a-background-check-on-your-electrician.jpg",
-    imageAlt: "electrician background check Houston",
+    imageAlt: "Hand holding yellow-handled wire cutters snipping a blue electrical wire",
     intro: "You're handing someone the keys to your walls, your wiring, and the safety of everyone inside your home or business. That person should be trustworthy, qualified, and properly vetted before they ever pick up a tool. An electrician background check in Houston isn't just a formality. It's a critical step that protects your property, your family, and your investment. Faulty electrical work can cause fires, code violations, and thousands of dollars in damage. Hiring someone without verifying their credentials and history is a risk most people can't afford to take. Whether you're a homeowner hiring a contractor for a panel upgrade or a business owner bringing on a full electrical team, understanding the value of proper screening can save you from serious problems down the road.",
     bodyImage: "/why-run-a-background-check-on-your-electrician-body.jpg",
-    bodyImageAlt: "electrician background check Houston",
+    bodyImageAlt: "Man installing a light bulb in a black geometric pendant light hanging from a white ceiling",
     content: [
       { type: "heading", text: "What an Electrician Background Check in Houston Actually Covers" },
       { type: "paragraph", text: "A thorough electrician background screening process goes well beyond a simple Google search. It involves multiple layers of verification designed to confirm that the person working on your electrical system is both competent and trustworthy." },
