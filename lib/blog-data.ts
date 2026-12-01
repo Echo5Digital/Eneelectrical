@@ -43,10 +43,10 @@ export const blogPosts: BlogPost[] = [
     readTime: "5 min",
     category: "blog",
     imageSrc: "/why-do-my-lights-flicker-when-the-air-conditioner-turns-on.jpg",
-    imageAlt: "lights flicker when AC turns on",
+    imageAlt: "Glowing glass globe pendant lights hanging in a dim room, showing lights that flicker when the AC turns on",
     intro: "You flip on the air conditioner, and within seconds, the lights in your home dim or flicker. It happens fast, but it is hard to ignore. If your lights flicker when AC turns on, you are not alone. This is one of the most common electrical concerns homeowners bring to the team at E-N-E Electrical. A brief, slight dimming can be normal. But if the flickering is noticeable, happens every single time, or seems to be getting worse, it could point to a real electrical issue that deserves attention. Understanding the root cause helps you know when to call a licensed electrician and when to stop worrying. Let's walk through the most common reasons this happens, what is considered normal, and when it is time to get your electrical system inspected by a professional like E-N-E Electrical.",
     bodyImage: "/why-do-my-lights-flicker-when-the-air-conditioner-turns-on-body.jpg",
-    bodyImageAlt: "lights flicker when AC turns on",
+    bodyImageAlt: "Cluster of caged filament pendant lights hanging from a ceiling near a wall-mounted air conditioner",
     content: [
       { type: "heading", text: "What Causes Lights to Flicker When AC Turns On?" },
       { type: "paragraph", text: "Air conditioners, especially central units, require a large burst of electrical power to start the compressor. This is called compressor inrush current, and it can be several times higher than the normal running current of the unit. When this surge of power is pulled from your home's electrical system, it temporarily reduces the voltage available for other devices, including your lights." },
@@ -99,6 +99,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "why-run-a-background-check-on-your-electrician",
     title: "Why Run a Background Check on Your Electrician?",
+    metaTitle: "Why Check Your Electrician's Background? | ENE Electrical",
     excerpt: "Learn why running an electrician background check in Houston protects your property and safety. Verify licenses, criminal history, and credentials before hiring.",
     date: "2026-11-23",
     readTime: "5 min",
