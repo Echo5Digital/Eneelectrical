@@ -12,6 +12,9 @@ export interface BlogFaqItem {
 export interface BlogPost {
   slug: string;
   title: string;
+  // Optional full <title> tag override (include the brand suffix yourself).
+  // When omitted, the page falls back to `${title} | ENE Electrical Blog`.
+  metaTitle?: string;
   excerpt: string;
   date: string;
   readTime: string;
@@ -34,6 +37,7 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "why-do-my-lights-flicker-when-the-air-conditioner-turns-on",
     title: "Why Do My Lights Flicker When the Air Conditioner Turns On?",
+    metaTitle: "Why Do Lights Flicker When AC Turns On? | ENE Electrical",
     excerpt: "Lights flicker when AC turns on? Learn what causes voltage drops, when to worry, and how E-N-E Electrical can diagnose and fix the problem safely.",
     date: "2026-11-23",
     readTime: "5 min",

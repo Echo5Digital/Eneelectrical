@@ -20,7 +20,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
     return { title: "Post Not Found | ENE Electrical" };
   }
   return {
-    title: `${post.title} | ENE Electrical Blog`,
+    title: post.metaTitle ?? `${post.title} | ENE Electrical Blog`,
     description: post.excerpt,
     alternates: {
       canonical: `/blog/${post.slug}`,
